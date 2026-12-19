@@ -232,16 +232,25 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
                             && relY > y
                             && relY < y + 18
             ) {
+                SlotWidget slotWidget = new SlotWidget(
+                        customSlot,
+                        this.minecraft,
+                        this.width,
+                        this.leftPos,
+                        this.topPos,
+                        SlotWidget.defaultTooltip(this.minecraft)
+                );
+
                 var screen = (AbstractContainerScreenAccessor) this;
                 if (click.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
-                    screen.invokeSlotClicked(customSlot, slot.index, click, ContainerInput.CLONE);
+                    screen.invokeSlotClicked(slotWidget, slot.index, click.button(), ContainerInput.CLONE);
                     return true;
                 }
                 if (click.hasShiftDown()) {
-                    screen.invokeSlotClicked(customSlot, slot.index, click, ContainerInput.QUICK_MOVE);
+                    screen.invokeSlotClicked(slotWidget, slot.index, click.button(), ContainerInput.QUICK_MOVE);
                     return true;
                 }
-                screen.invokeSlotClicked(customSlot, slot.index, click, ContainerInput.PICKUP);
+                screen.invokeSlotClicked(slotWidget, slot.index, click.button(), ContainerInput.PICKUP);
                 return true;
             }
         }

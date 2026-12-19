@@ -6,6 +6,8 @@ import dev.dfonline.codeclient.dev.menu.InsertOverlayFeature;
 import dev.dfonline.codeclient.dev.InteractionManager;
 import dev.dfonline.codeclient.dev.menu.customchest.CustomChestHandler;
 import dev.dfonline.codeclient.dev.menu.customchest.CustomChestMenu;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,10 +24,6 @@ import static net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
 
 @Mixin(MenuScreens.class)
 public class MHandledScreens {
-    @Shadow
-    @Final
-    private static Map<MenuType<?>, MenuScreens.ScreenConstructor<?, ?>> SCREENS;
-
     @Redirect(method = "create", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/MenuScreens;getConstructor(Lnet/minecraft/world/inventory/MenuType;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;"))
     private static <T extends AbstractContainerMenu> ScreenConstructor<?, ?> overrideProvider(MenuType<T> type) {
         boolean open = InteractionManager.isOpeningCodeChest;
@@ -39,6 +37,9 @@ public class MHandledScreens {
                 return (ScreenConstructor) (handler, playerInventory, title) -> new CustomChestMenu(new CustomChestHandler(handler.containerId), playerInventory, title);
             }
         }
-        return SCREENS.get(type);
+
+        return BuiltInClientRegistries.MENU_SCREEN.getValue(
+                BuiltInRegistries.MENU.getKey(type)
+        );
     }
 }
