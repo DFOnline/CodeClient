@@ -30,7 +30,7 @@ public class CustomChestHandler extends AbstractContainerMenu {
         inventory.startOpen(playerInventory.player);
 
         for (int i = 0; i < Size; ++i) {
-            Slot slot = new Slot(inventory, i, -10000, -10000);
+            Slot slot = new Slot(inventory, i, -10000, -10000, Slot.Section.CONTAINER);
             this.addSlot(slot);
         }
 
@@ -51,12 +51,12 @@ public class CustomChestHandler extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory playerInventory) {
         for (int row = 0; row < 3; ++row) {
             for (int column = 0; column < 9; ++column) {
-                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 1 + numbers.INVENTORY_X + column * 18, 1 + numbers.INVENTORY_Y + row * 18));
+                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 1 + numbers.INVENTORY_X + column * 18, 1 + numbers.INVENTORY_Y + row * 18, Slot.Section.CONTAINER));
             }
         }
 
         for (int slot = 0; slot < 9; ++slot) {
-            this.addSlot(new Slot(playerInventory, slot, numbers.INVENTORY_X + 1 + slot * 18, numbers.INVENTORY_Y + 59));
+            this.addSlot(new Slot(playerInventory, slot, numbers.INVENTORY_X + 1 + slot * 18, numbers.INVENTORY_Y + 59, Slot.Section.CONTAINER));
         }
     }
 

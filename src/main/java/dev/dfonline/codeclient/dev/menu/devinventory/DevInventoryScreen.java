@@ -15,16 +15,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeInventoryListener;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -175,7 +176,7 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
 
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         DevInventoryGroup itemGroup = DevInventoryGroup.GROUPS[selectedTab];
         if (itemGroup != DevInventoryGroup.INVENTORY) {
             graphics.text(this.font, itemGroup.getName(), 8, 6, CommonColors.DARK_GRAY, false);
@@ -208,7 +209,7 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
         if (this.scrolling) {
             int scrollOriginY = this.topPos + 18;
             int scrollEnd = scrollOriginY + 112;
-            double percentThrough = Mth.clamp(((float) click.y() - (float) scrollOriginY - 7.5F) / ((float) (scrollEnd - scrollOriginY) - 15.0F), 0, 1);
+            double percentThrough = Math.clamp(((float) click.y() - (float) scrollOriginY - 7.5F) / ((float) (scrollEnd - scrollOriginY) - 15.0F), 0, 1);
             this.scrollPosition = ((double) this.scrollHeight / 9) * percentThrough;
             scroll();
         }
@@ -247,7 +248,7 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
                 if (slot.container instanceof Inventory) this.menu.slots.add(slot);
             }
 
-            this.deleteItemSlot = new Slot(Inventory, 0, 173, 112);
+            this.deleteItemSlot = new Slot(Inventory, 0, 173, 112, Slot.Section.CONTAINER);
             this.menu.slots.add(this.deleteItemSlot);
 
             int slotSize = 18;
@@ -257,7 +258,7 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
                 int x = 9 + (slotIndex % 9) * slotSize;
                 int y = 36 + slotIndex / 9 * slotSize;
 
-                Slot slot = new Slot(playerScreenHandler.slots.get(slotIndex).container, slotIndex, x, y);
+                Slot slot = new Slot(playerScreenHandler.slots.get(slotIndex).container, slotIndex, x, y, Slot.Section.CONTAINER);
                 this.menu.slots.add(slot);
             }
             return;
@@ -296,8 +297,12 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
         }
     }
 
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
 
         Integer hoveredGroup = getGroupFromMouse(mouseX, mouseY);
         if (hoveredGroup != null) {
@@ -311,8 +316,6 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
         if (this.deleteItemSlot != null && this.isHovering(this.deleteItemSlot.x, this.deleteItemSlot.y, 16, 16, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(font, DELETE_ITEM_SLOT_TEXT, mouseX, mouseY);
         }
-
-        this.extractTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
@@ -383,8 +386,13 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) { // TODO(26.2): name is very different, test I got the correct one
-        super.extractBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics) { // TODO(26.2): name is very different, test I got the correct one
+        super.extractRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
+
         DevInventoryGroup itemGroup = DevInventoryGroup.GROUPS[selectedTab];
 
         for (DevInventoryGroup group : DevInventoryGroup.GROUPS) {
@@ -395,21 +403,21 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
         String texture = "item_search";
         if (!itemGroup.hasSearchBar()) texture = "items";
         if (itemGroup == INVENTORY) texture = "inventory";
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CreativeModeTab.createTextureLocation(texture), this.leftPos, this.topPos, 0.0f, 0.0f, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, CreativeModeTab.createTextureLocation(texture), this.leftPos, this.topPos, 0.0f, 0.0f, this.imageWidth, this.imageHeight, 256, 256);
 //        RenderSystem.setShaderTexture(0, TEXTURE);
         this.renderTabIcon(graphics, itemGroup);
 
-        if (itemGroup.hasSearchBar()) this.searchBox.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (itemGroup.hasSearchBar()) this.searchBox.extractRenderState(graphics);
         if (itemGroup != INVENTORY) {
             int scrollbarX = this.leftPos + 175;
             int scrollbarY = this.topPos + 18;
             if (scrollHeight == 0)
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, scrollbarX, scrollbarY, 244, 0, 12, 15, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, scrollbarX, scrollbarY, 244, 0, 12, 15, 256, 256);
             else
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, scrollbarX, scrollbarY + (95 * (int) (this.scrollPosition * 9) / (scrollHeight)), 232, 0, 12, 15, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, scrollbarX, scrollbarY + (95 * (int) (this.scrollPosition * 9) / (scrollHeight)), 232, 0, 12, 15, 256, 256);
         } else {
             if (this.minecraft != null && this.minecraft.player != null)
-                InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, this.leftPos + 73, this.topPos + 6, this.leftPos + 105, this.topPos + 49, 20, 0.0625F, (float) mouseX, (float) mouseY, this.minecraft.player);
+                EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, this.leftPos + 73, this.topPos + 6, this.leftPos + 105, this.topPos + 49, 20, 0.0625F, this.minecraft.player);
         }
     }
 
@@ -432,7 +440,7 @@ public class DevInventoryScreen extends AbstractContainerScreen<CreativeModeInve
         if (isSelected) mapY += 32;
         if (!isTopRow) mapY += 64;
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, originX, originY, mapX, mapY, TAB_WIDTH, 32, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, originX, originY, mapX, mapY, TAB_WIDTH, 32, 256, 256);
 //        this.itemRenderer.zOffset = 100.0F;
         originX += 6;
         originY += 8 + (isTopRow ? 2 : -2);

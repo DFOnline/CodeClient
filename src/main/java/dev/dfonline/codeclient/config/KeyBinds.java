@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Optional;
+
 public class KeyBinds {
     /**
      * Starts the "Code Palette" screen if pressed.
@@ -130,12 +132,12 @@ public class KeyBinds {
                             if(text.getMessages(false).get(1).getSiblings().contains(Component.empty())) return;
 
                             String command = String.format("usages %s %s",
-                                    text.getMessages(false).get(0).toFlatList().getFirst().getString()
+                                    text.getMessages(false).get(0).visitUnbounded(str -> str.isEmpty() ? Optional.empty() : Optional.of(str)).orElse("")
                                             .toLowerCase()
                                             .replace(" ", "_")
                                             .replace("call_function", "function")
                                             .replace("start_process", "process"),
-                                    text.getMessages(false).get(1).toFlatList().getFirst().getString());
+                                    text.getMessages(false).get(1).visitUnbounded(str -> str.isEmpty() ? Optional.empty() : Optional.of(str)).orElse(""));
                             mc.getConnection().sendCommand(command);
                         }
                     }

@@ -25,7 +25,7 @@ public class CommandDFGive extends Command {
     @Override
     public LiteralArgumentBuilder<FabricClientCommandSource> create(LiteralArgumentBuilder<FabricClientCommandSource> cmd, CommandBuildContext registryAccess) {
         return cmd
-                .then(argument("item", ItemArgument.item(registryAccess))
+                .then(argument("item", ItemArgument.item())
                         .then(argument("count", IntegerArgumentType.integer(1))
                                 .executes(ctx -> {
                                     giveItem(ctx.getArgument("item", ItemInput.class)

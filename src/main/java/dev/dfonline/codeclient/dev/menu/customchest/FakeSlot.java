@@ -29,7 +29,7 @@ public class FakeSlot extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {/*TODO(1.21.8)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {/*TODO(1.21.8)
         graphics.drawTexture(RenderLayer::getGuiTextured, TEXTURE, this.getX(), this.getY(), 0, 0, this.width, this.height, 18, 18);
         graphics.drawItem(item, this.getX() + 1, this.getY() + 1);
         if (this.isMouseOver(mouseX, mouseY)) {

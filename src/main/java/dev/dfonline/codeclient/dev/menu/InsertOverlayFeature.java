@@ -12,6 +12,7 @@ import dev.dfonline.codeclient.dev.menu.customchest.CustomChestMenu;
 import dev.dfonline.codeclient.hypercube.item.*;
 import dev.dfonline.codeclient.hypercube.item.Number;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.resources.Identifier;
@@ -190,9 +190,9 @@ public class InsertOverlayFeature extends Feature {
 
             public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 //                graphics.getMatrices().translate(0.0F, 0.0F, 900.0F);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("recipe_book/overlay_recipe"), x, y, width, height);
+                graphics.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("recipe_book/overlay_recipe"), x, y, width, height);
                 if (field != null) {
-                    field.extractRenderState(graphics, mouseX, mouseY, 0);
+                    field.extractRenderState(graphics);
                 } else {
                     for (var option : options) {
                         graphics.item(option.type, option.x, option.y);
