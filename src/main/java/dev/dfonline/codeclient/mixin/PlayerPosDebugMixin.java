@@ -2,6 +2,8 @@ package dev.dfonline.codeclient.mixin;
 
 import dev.dfonline.codeclient.CodeClient;
 import dev.dfonline.codeclient.location.Plot;
+import net.minecraft.client.gui.components.debug.DebugGroup;
+import net.minecraft.client.gui.components.debug.DebugGroups;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,21 +21,20 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 @Mixin(DebugEntryPosition.class)
 public class PlayerPosDebugMixin {
-    @Shadow @Final public static Identifier GROUP;
-
     @Inject(method = "display", at = @At("TAIL"))
     private void render(DebugScreenDisplayer lines, Level world, LevelChunk clientChunk, LevelChunk chunk, CallbackInfo ci) {
         if (CodeClient.location instanceof Plot plot && plot.getX() != null) {
             var plotLocation = CodeClient.MC.getCameraEntity().position().subtract(plot.getPos());
             String size = plot.getSize() == null ? "UNKNOWN" : plot.getSize().name();
-            lines.addToGroup(GROUP, List.of(String.format(
-                    Locale.ROOT,
-                    "Plot: %.3f / %.5f / %.3f (%s)",
-                    plotLocation.x(),
-                    plotLocation.y(),
-                    plotLocation.z(),
-                    size
-            )));
+            lines.addFactToGroup(DebugGroups.POSITION, "Plot", fact -> fact
+                    .formattedValue("%.3f", plotLocation.x())
+                    .text(" / ")
+                    .formattedValue("%.3f", plotLocation.y())
+                    .text(" / ")
+                    .formattedValue("%.3f", plotLocation.z())
+                    .text(" (")
+                    .value(size)
+                    .text(")"));
         }
     }
 }

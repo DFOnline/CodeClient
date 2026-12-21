@@ -192,7 +192,7 @@ public class DFItem {
      * Hides additional information about the item, such as additional tooltip, jukebox playable, fireworks, and attribute modifiers.
      */
     public void hideFlags() {
-        item.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, HIDDEN_COMPONENTS_PREVIOUSLY));
+        item.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, true, HIDDEN_COMPONENTS_PREVIOUSLY));
     }
 
     /**

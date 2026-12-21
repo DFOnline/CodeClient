@@ -38,8 +38,8 @@ public abstract class MInGameHud {
     @Shadow
     public abstract Font getFont();
 
-    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
-    private void onRender(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void onRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         int scaledWidth = graphics.guiWidth();
         int scaledHeight = graphics.guiHeight();
 
@@ -81,7 +81,7 @@ public abstract class MInGameHud {
                     .map(ChestPeeker::getOverlayText).orElse(null);
             if (peeker == null || peeker.isEmpty()) peeker = SignPeeker.getOverlayText();
             if (peeker != null && !peeker.isEmpty()) {
-                graphics.tooltip(textRenderer, peeker.stream().map(text -> ClientTooltipComponent.create(text.getVisualOrderText())).toList(), x, yOrig, DefaultTooltipPositioner.INSTANCE, null, false);
+                graphics.tooltip(textRenderer, peeker.stream().map(text -> ClientTooltipComponent.create(text.getVisualOrderText())).toList(), x, yOrig, DefaultTooltipPositioner.INSTANCE, null, 0);
 //                context.renderTooltip();
             }
         } catch (Exception ignored) {

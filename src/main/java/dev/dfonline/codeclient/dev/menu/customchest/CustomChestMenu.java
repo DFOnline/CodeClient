@@ -13,16 +13,19 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
@@ -45,6 +48,20 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
     private double scroll = 0;
     private boolean doNotUpdate = false;
     private boolean update = true;
+
+    private void renderSlotItem(GuiGraphicsExtractor graphics, Slot slot, int x, int y) {
+        ItemStack stack = slot.getItem();
+        if (stack.isEmpty()) {
+            Identifier emptyIcon = slot.getNoItemIcon();
+            if (emptyIcon != null) {
+                graphics.blitSprite(GuiPipeline.TEXTURED, emptyIcon, x, y, 16, 16);
+            }
+            return;
+        }
+
+        graphics.item(stack, x, y);
+        graphics.itemDecorations(this.font, stack, x, y);
+    }
 
     public CustomChestMenu(CustomChestHandler handler, Inventory inventory, Component title) {
         super(handler, inventory, title, handler.numbers.MENU_WIDTH, handler.numbers.MENU_HEIGHT);
@@ -77,16 +94,31 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
+
         graphics.pose().pushMatrix();
         graphics.pose().translate(this.leftPos, this.topPos);
+
+        GuiGraphicsExtractor offsetGraphics = new GuiGraphicsExtractor(
+                this.minecraft,
+                graphics.guiRenderState,
+                mouseX - this.leftPos,
+                mouseY - this.topPos
+        );
+        offsetGraphics.pose().set(graphics.pose());
         for (LayoutElement widget : widgets.values()) {
             if (widget instanceof Renderable drawable) {
-                drawable.extractRenderState(graphics, mouseX - this.leftPos, mouseY - this.topPos, delta);
+                drawable.extractRenderState(offsetGraphics);
             }
         }
         List<Slot> subList = this.getMenu().slots.subList((int) scroll, (int) scroll + Size.SLOTS);
+        Slot hoveredSlot = null;
+        
         for (int i = 0; i < subList.size(); i++) {
             var slot = subList.get(i);
 
@@ -106,16 +138,16 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
                 ) {
                     hoveredSlot = slot;
 
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_TEXTURE, x-4, y-4, 24, 24); // draw back
-                    extractSlot(graphics, new Slot(slot.container, slot.index, x, y), mouseX, mouseY);
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_TEXTURE, x-4, y-4, 24, 24); // draw front
+                    graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_TEXTURE, x-4, y-4, 24, 24); // draw back
+                    renderSlotItem(graphics, new Slot(slot.container, slot.index, x, y, Slot.Section.CONTAINER), mouseX, mouseY);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_TEXTURE, x-4, y-4, 24, 24); // draw front
 
                     //drawSlotHighlight(graphics, x, y, -10);
                 } else {
-                    extractSlot(graphics, new Slot(slot.container, slot.index, x, y), mouseX, mouseY);
+                    renderSlotItem(graphics, new Slot(slot.container, slot.index, x, y, Slot.Section.CONTAINER), mouseX, mouseY);
                 }
             } else {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, Size.TEXTURE, x - 1, y - 1, Size.DISABLED_X, 0, 18, 18, Size.TEXTURE_WIDTH, Size.TEXTURE_HEIGHT);
+                graphics.blit(GuiPipeline.TEXTURED, Size.TEXTURE, x - 1, y - 1, Size.DISABLED_X, 0, 18, 18, Size.TEXTURE_WIDTH, Size.TEXTURE_HEIGHT);
             }
         }
 
@@ -190,7 +222,7 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
             var slot = subList.get(i);
             final int x = Size.SLOT_X + 1;
             final int y = i * 18 + Size.SLOT_Y + 1;
-            var customSlot = new Slot(slot.container, slot.getContainerSlot(), x, y);
+            var customSlot = new Slot(slot.container, slot.getContainerSlot(), x, y, Slot.Section.CONTAINER);
             customSlot.index = slot.index;
             double relX = mouseX - this.leftPos;
             double relY = mouseY - this.topPos;
@@ -200,16 +232,25 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
                             && relY > y
                             && relY < y + 18
             ) {
+                SlotWidget slotWidget = new SlotWidget(
+                        customSlot,
+                        this.minecraft,
+                        this.width,
+                        this.leftPos,
+                        this.topPos,
+                        SlotWidget.defaultTooltip(this.minecraft)
+                );
+
                 var screen = (AbstractContainerScreenAccessor) this;
                 if (click.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
-                    screen.invokeSlotClicked(customSlot, slot.index, click, ContainerInput.CLONE);
+                    screen.invokeSlotClicked(slotWidget, slot.index, click.button(), ContainerInput.CLONE);
                     return true;
                 }
                 if (click.hasShiftDown()) {
-                    screen.invokeSlotClicked(customSlot, slot.index, click, ContainerInput.QUICK_MOVE);
+                    screen.invokeSlotClicked(slotWidget, slot.index, click.button(), ContainerInput.QUICK_MOVE);
                     return true;
                 }
-                screen.invokeSlotClicked(customSlot, slot.index, click, ContainerInput.PICKUP);
+                screen.invokeSlotClicked(slotWidget, slot.index, click.button(), ContainerInput.PICKUP);
                 return true;
             }
         }
@@ -247,14 +288,22 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
                 Int2ObjectMap<HashedStack> modified = Int2ObjectMaps.singleton(slot.getContainerSlot(), hash);
                 CodeClient.MC.getConnection().send(new ServerboundContainerClickPacket(menu.containerId, menu.incrementStateId(),(short)slot.getContainerSlot(),(byte)0,ContainerInput.PICKUP,modified,hash));
             } else {
+                SlotWidget slotWidget = new SlotWidget(
+                        slot,
+                        this.minecraft,
+                        this.imageWidth,
+                        this.leftPos,
+                        this.topPos,
+                        SlotWidget.defaultTooltip(this.minecraft)
+                );
                 doNotUpdate = true;
-                super.slotClicked(slot, slot.index, 0, ContainerInput.SWAP);
+                super.slotClicked(slotWidget, slot.index, 0, ContainerInput.SWAP);
                 doNotUpdate = true;
                 CodeClient.MC.getConnection().send(new ServerboundSetCreativeModeSlotPacket(36, item.toStack()));
                 doNotUpdate = true;
-                super.slotClicked(slot, slot.index, 0, ContainerInput.SWAP);
+                super.slotClicked(slotWidget, slot.index, 0, ContainerInput.SWAP);
                 doNotUpdate = true;
-                super.slotClicked(slot, 54, 0, ContainerInput.QUICK_CRAFT);
+                super.slotClicked(slotWidget, 54, 0, ContainerInput.QUICK_CRAFT);
             }
         }
     }
@@ -372,23 +421,28 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int button, ContainerInput containerInput) {
-        super.slotClicked(slot, slotId, button, containerInput);
+    protected void slotClicked(SlotWidget slotWidget, int slotId, int button, ContainerInput containerInput) {
+        super.slotClicked(slotWidget, slotId, button, containerInput);
         update((int) scroll);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) { // TODO(26.2): name is very different, test I got the correct one
-        super.extractBackground(graphics, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor graphics) { // TODO(26.2): name is very different, test I got the correct one
+        super.extractRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
+
 //        graphics.getMatrices().push();
 //        RenderSystem.enableBlend();
         int centerX = this.width / 2 - (Size.MENU_WIDTH / 2);
         int centerY = this.height / 2 - (Size.MENU_HEIGHT / 2);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Size.TEXTURE, centerX, centerY, 0, 0, Size.MENU_WIDTH, Size.MENU_HEIGHT, Size.TEXTURE_WIDTH, Size.TEXTURE_HEIGHT);
+        graphics.blit(GuiPipeline.TEXTURED, Size.TEXTURE, centerX, centerY, 0, 0, Size.MENU_WIDTH, Size.MENU_HEIGHT, Size.TEXTURE_WIDTH, Size.TEXTURE_HEIGHT);
 
         boolean disabled = false;
         float scrollProgress = (float) scroll / (27 - Size.WIDGETS);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Size.TEXTURE,
+        graphics.blit(GuiPipeline.TEXTURED, Size.TEXTURE,
                 centerX + Size.SCROLL_POS_X,
                 (int) (centerY + Size.SCROLL_POS_Y + scrollProgress * (Size.SCROLL_ROOM - Size.SCROLL_HEIGHT)),
                 (disabled ? Size.MENU_WIDTH + Size.SCROLL_WIDTH : Size.MENU_WIDTH),
@@ -403,7 +457,7 @@ public class CustomChestMenu extends AbstractContainerScreen<CustomChestHandler>
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
 //        super.drawForeground(graphics, mouseX, mouseY);
     }
 }

@@ -104,7 +104,7 @@ public class InteractionManager {
 
         if (Config.getConfig().CustomBlockInteractions) {
             ClientLevel world = CodeClient.MC.level;
-            CodeClient.MC.getSoundManager().play(new SimpleSoundInstance(SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 2, 0.8F, RandomSource.create(), pos));
+            CodeClient.MC.getSoundManager().play(new SimpleSoundInstance(SoundEvents.STONE.breakSound().get(), SoundSource.BLOCKS, 2, 0.8F, RandomSource.create(), pos));
             world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             world.setBlockAndUpdate(pos.offset(0, 1, 0), Blocks.AIR.defaultBlockState());
             world.setBlockAndUpdate(pos.offset(-1, 0, 0), Blocks.AIR.defaultBlockState());

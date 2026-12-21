@@ -67,8 +67,13 @@ public class ItemSelector extends AbstractWidget {
 
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        search.extractRenderState(graphics, mouseX, mouseY, delta);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
+
         int i = 0;
         while (i < maxItems && i != items.size()) {
             var item = items.get(i);

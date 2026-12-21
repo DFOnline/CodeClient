@@ -4,12 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -72,12 +72,18 @@ public abstract class GenericSwitcher extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
+
         if (checkFinished()) return;
         int centerX = this.width / 2 - 62;
         int centerY = this.height / 2 - 31 - 27;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, centerX, centerY, 0, 0, 125, 75, 128, 128);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, centerX, centerY, 0, 0, 125, 75, 128, 128);
+        super.extractRenderState(graphics);
 
         if (lastMouseX == null) lastMouseX = mouseX;
         if (lastMouseY == null) lastMouseY = mouseY;
@@ -101,16 +107,16 @@ public abstract class GenericSwitcher extends Screen {
                 if (button.getX() < mouseX && button.getX() + 31 > mouseX) this.selected = i;
             }
             button.selected = this.selected == i;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, button.getX(), button.getY(), 26, 26);
+            graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, button.getX(), button.getY(), 26, 26);
             if (button.selected)
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTED_TEXTURE, button.getX(), button.getY(), 26, 26);
-            button.extractRenderState(graphics, mouseX, mouseY, delta);
+                graphics.blitSprite(GuiPipeline.TEXTURED, SELECTED_TEXTURE, button.getX(), button.getY(), 26, 26);
+            button.extractRenderState(graphics);
             ++i;
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
     }
 
     @Override
@@ -193,16 +199,16 @@ public abstract class GenericSwitcher extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 //            graphics.getMatrices().translate((float) this.getX(), (float) this.getY(), 0.0F);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, 0.0F, 75.0F, 26, 26, 128, 128);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0.0F, 75.0F, 26, 26, 128, 128);
 
             graphics.item(option.icon, this.getX() + 5, this.getY() + 5);
             graphics.itemDecorations(font, option.icon, this.getX() + 5, this.getY() + 5);
 
             if (selected) {
 //                graphics.getMatrices().translate((float) this.getX(), (float) this.getY(), 0.0F);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, 26, 75, 26, 26, 128, 128);
+                graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 26, 75, 26, 26, 128, 128);
             }
         }
 

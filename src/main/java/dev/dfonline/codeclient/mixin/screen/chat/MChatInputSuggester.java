@@ -46,11 +46,11 @@ public class MChatInputSuggester {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void renderPreview(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void renderPreview(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         CodeClient.getFeature(ExpressionHighlighter.class).ifPresent((action) -> {
             if (!action.enabled() || !(CodeClient.location instanceof Dev) || preview == null) return;
 
-            action.draw(graphics, mouseX, mouseY, preview);
+            action.draw(graphics, graphics.mouseX(), graphics.mouseY(), preview);
             preview = null; // prevents a preview from showing if the player deletes all text
         });
     }

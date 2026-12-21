@@ -4,6 +4,7 @@ import dev.dfonline.codeclient.CodeClient;
 import dev.dfonline.codeclient.command.CommandSender;
 import dev.dfonline.codeclient.config.Config;
 import dev.dfonline.codeclient.location.Dev;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -21,12 +22,12 @@ public abstract class MCreativeInventoryScreen {
     private Slot destroyItemSlot;
 
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
-    public void slotClicked(@Nullable Slot slot, int slotId, int button, ContainerInput containerInput, CallbackInfo ci) {
+    public void slotClicked(SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput, CallbackInfo ci) {
         if (
                 CodeClient.location instanceof Dev dev
                 && dev.isInDevSpace() // Clear the inventory regardless of mode if not in dev space
                 && containerInput == ContainerInput.QUICK_MOVE
-                && slot == this.destroyItemSlot
+                && slotWidget.slot() == this.destroyItemSlot
         ) {
             String cmd = Config.getConfig().DestroyItemResetMode.command;
 

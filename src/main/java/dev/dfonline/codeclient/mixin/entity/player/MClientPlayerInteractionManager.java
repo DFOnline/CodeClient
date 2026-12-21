@@ -39,8 +39,6 @@ public abstract class MClientPlayerInteractionManager {
     @Shadow
     private float destroyProgress;
     @Shadow
-    private float destroyTicks;
-    @Shadow
     @Final
     private Minecraft minecraft;
     @Shadow
@@ -99,7 +97,6 @@ public abstract class MClientPlayerInteractionManager {
             this.isDestroying = true;
             this.destroyBlockPos = breakPos;
             this.destroyProgress = 0.0F;
-            this.destroyTicks = 0.0F;
             this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
             cir.setReturnValue(true);
         }
@@ -128,7 +125,6 @@ public abstract class MClientPlayerInteractionManager {
                     return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
                 });
                 this.destroyProgress = 0.0F;
-                this.destroyTicks = 0.0F;
                 this.destroyDelay = 5;
             }
 
